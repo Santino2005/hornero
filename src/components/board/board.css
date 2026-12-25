@@ -1,0 +1,3 @@
+/* Un video vertical a todo el ancho no entraría en la pantalla. */
+.board-preview { width: min(100%, calc(65vh * var(--ratio))); margin-inline: auto; }
+.board-preview > p { padding: 16px; text-align: center; }

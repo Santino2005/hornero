@@ -144,6 +144,25 @@ function features(g: Gray, quad: Point[], max = 60): Point[] {
   return out;
 }
 
+const cross = (a: Point, b: Point, c: Point) => (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+/** Verdadero si los cuatro puntos, en orden, dan la vuelta sin cruzarse ni hundirse. */
+export function isConvex(q: Point[]) {
+  const turns = q.map((p, i) => cross(p, q[(i + 1) % 4], q[(i + 2) % 4]));
+  return turns.every((t) => t > 0) || turns.every((t) => t < 0);
+}
+/** Área con signo: se invierte si el recuadro se da vuelta. */
+const area = (q: Point[]) => q.reduce((sum, a, i) => { const b = q[(i + 1) % 4]; return sum + a.x * b.y - b.x * a.y; }, 0) / 2;
+
+/** Si una guitarra real pudo pasar de un recuadro al otro entre dos cuadros seguidos. */
+export function plausible(before: Point[], after: Point[], w: number, h: number) {
+  const near = (ratio: number) => ratio > 0.6 && ratio < 1.6;
+  const side = (q: Point[], i: number) => dist(q[i], q[(i + 1) % 4]);
+  return isConvex(after)
+    && near(area(after) / area(before))
+    && before.every((_, i) => near(side(after, i) / side(before, i)))
+    && after.some((p) => p.x >= 0 && p.y >= 0 && p.x <= w && p.y <= h);
+}
+
 /** Sigue el diapasón mientras la guitarra se mueve. Los puntos tapados por la mano se descartan solos. */
 export class BoardTracker {
   private prev: Gray[];
@@ -176,7 +195,9 @@ export class BoardTracker {
     }
     const m = keep.length >= 8 ? fitAffine(keep.map((i) => from[i]), keep.map((i) => to[i])) : null;
     if (!m) return null;
-    this.quad = this.quad.map((p) => apply(m, p));
+    const quad = this.quad.map((p) => apply(m, p));
+    if (!plausible(this.quad, quad, g.w, g.h)) return null;
+    this.quad = quad;
     this.pts = keep.map((i) => to[i]);
     if (this.pts.length < 30) {
       for (const f of features(g, stretch(this.quad))) if (this.pts.every((p) => dist(p, f) > 10)) this.pts.push(f);

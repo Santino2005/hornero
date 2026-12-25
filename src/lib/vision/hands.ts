@@ -6,7 +6,8 @@ const MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/h
 /** Yemas de índice, mayor, anular y meñique en los 21 puntos de MediaPipe. */
 const TIPS = [8, 12, 16, 20];
 
-export async function loadHands(video: HTMLVideoElement): Promise<HandLandmarker> {
+/** `sample` es una imagen cualquiera para medir la velocidad del motor antes de usarlo. */
+export async function loadHands(sample: HTMLVideoElement | HTMLCanvasElement): Promise<HandLandmarker> {
   const { FilesetResolver, HandLandmarker } = await import("@mediapipe/tasks-vision");
   const files = await FilesetResolver.forVisionTasks("/mediapipe");
   const make = (delegate: "GPU" | "CPU") =>
@@ -15,15 +16,20 @@ export async function loadHands(video: HTMLVideoElement): Promise<HandLandmarker
   try {
     gpu = await make("GPU");
     // La primera detección prepara el motor; recién la segunda muestra cuánto tarda de verdad.
-    gpu.detectForVideo(video, performance.now());
+    gpu.detectForVideo(sample, performance.now());
     const start = performance.now();
-    gpu.detectForVideo(video, start);
+    gpu.detectForVideo(sample, start);
     if (performance.now() - start < 200) return gpu;
   } catch {
     // Sin WebGL utilizable: sigue con CPU.
   }
   gpu?.close();
   return make("CPU");
+}
+
+/** Con WebGL perdido, cerrar también puede fallar; no hay nada más que liberar. */
+export function closeHands(hands: HandLandmarker | null | undefined) {
+  try { hands?.close(); } catch { /* ya estaba roto */ }
 }
 
 /** De las manos vistas, las yemas (en mm) de la que está sobre el diapasón. */

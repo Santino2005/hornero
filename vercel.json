@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["gru1"],
+  "functions": {
+    "src/app/api/tareas/recordatorios/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "recordatorios": {
+      "schedule": "*/15 * * * *",
+      "function": "api/tareas/recordatorios"
+    }
+  }
+}

@@ -158,7 +158,8 @@ h1:focus-visible { outline: none; }
 }
 
 /* Afinador, escucha y cámara */
-.masthead { justify-content: space-between; }
+.masthead { justify-content: space-between; flex-wrap: wrap; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn[aria-pressed="true"] { background: var(--wood); color: var(--cream-light); }
 .btn:disabled { opacity: .6; cursor: default; }
 .row, .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }

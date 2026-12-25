@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { calibrate, checkFingers, corners, fretX, locate, pressPoint } from "../src/lib/vision/fretboard";
+import { calibrate, checkFingers, corners, fretX, locate, locateTips, pressPoint } from "../src/lib/vision/fretboard";
 import { project, solveHomography, type H } from "../src/lib/vision/homography";
-import { BoardTracker, type Gray } from "../src/lib/vision/track";
+import { BoardTracker, isConvex, plausible, type Gray } from "../src/lib/vision/track";
 
 // Una cámara cualquiera, en ángulo.
 const camera: H = [1.9, 0.35, 180, -0.4, 2.1, 330, -0.0004, 0.0006, 1];
@@ -71,5 +71,49 @@ describe("seguimiento del diapasón", () => {
   it("avisa si el diapasón desaparece", () => {
     const t = new BoardTracker(frame(0, 0, 0), quad(0, 0, 0));
     expect(t.update({ w: 640, h: 360, d: new Float32Array(640 * 360).fill(90) })).toBeNull();
+  });
+  it("devuelve null cuando el recuadro sale por completo de la imagen", () => {
+    // Solo los primeros trastes: el resto del mástil sigue a la vista y daría una posición falsa.
+    const nut = quad(0, 0, 0).map((p, i) => (i < 2 ? p : { x: 290, y: p.y }));
+    const t = new BoardTracker(frame(0, 0, 0), nut);
+    let i = 0;
+    while (i < 40 && t.update(frame(-10 * ++i, 0, 0)));
+    expect(i).toBeLessThan(40);
+    // Llegó siguiendo bien hasta el borde y se quedó con la última posición creíble.
+    const edge = Math.max(...t.quad.map((p) => p.x));
+    expect(edge).toBeGreaterThanOrEqual(0);
+    expect(edge).toBeLessThan(12);
+  });
+});
+
+describe("recuadro posible", () => {
+  const q = [{ x: 100, y: 100 }, { x: 100, y: 140 }, { x: 300, y: 150 }, { x: 300, y: 90 }];
+  const ok = (after: typeof q) => plausible(q, after, 640, 360);
+  const scale = (kx: number, ky: number) => q.map((p) => ({ x: 200 + (p.x - 200) * kx, y: 120 + (p.y - 120) * ky }));
+
+  it("acepta un movimiento normal", () => {
+    expect(ok(q.map((p) => ({ x: p.x + 20, y: p.y - 10 })))).toBe(true);
+    expect(ok(scale(1.1, 1.1))).toBe(true);
+  });
+  it("acepta que salga una parte", () => expect(ok(q.map((p) => ({ x: p.x - 200, y: p.y })))).toBe(true));
+  it("rechaza saltos de tamaño, aplastamientos y vueltas", () => {
+    expect(ok(scale(1.5, 1.5))).toBe(false);
+    expect(ok(scale(0.7, 0.7))).toBe(false);
+    expect(ok(scale(2, 0.5))).toBe(false);
+    expect(ok(scale(-1, 1))).toBe(false);
+  });
+  it("rechaza lados cruzados y esquinas fuera", () => {
+    expect(isConvex([q[0], q[2], q[1], q[3]])).toBe(false);
+    expect(ok([q[1], q[0], q[2], q[3]])).toBe(false);
+    expect(ok(q.map((p) => ({ x: p.x - 400, y: p.y })))).toBe(false);
+  });
+});
+
+describe("yemas para registrar", () => {
+  it("da traste y cuerda, y omite las que están lejos del diapasón", () => {
+    const r = locateTips({ ...tips([[1, 2, 1], [3, 3, 2]]), 2: { x: 60, y: 90 }, 4: { x: 700, y: 0 } });
+    expect(Object.keys(r)).toEqual(["1", "3"]);
+    expect(r[1]!.fret).toBe(1);
+    expect(r[1]!.string).toBeCloseTo(2, 3);
   });
 });

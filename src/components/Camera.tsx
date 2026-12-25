@@ -1,21 +1,22 @@
 "use client";
 import type { HandLandmarker } from "@mediapipe/tasks-vision";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { deviceError } from "@/lib/audio/mic";
 import { CHORDS } from "@/lib/chords";
-import { calibrate, checkFingers, pressPoint } from "@/lib/vision/fretboard";
-import { frettingTips, loadHands } from "@/lib/vision/hands";
+import { checkFingers, pressPoint } from "@/lib/vision/fretboard";
+import { closeHands, loadHands } from "@/lib/vision/hands";
 import { project, type Point } from "@/lib/vision/homography";
-import { BoardTracker, toGray } from "@/lib/vision/track";
+import { ConfirmCorners, Corners } from "./board/Corners";
+import { clamp, defaultQuad, followBoard, quadProblem } from "./board/follow";
 
 const W = 640;
-const LABELS = ["Sexta cuerda, en la cejuela", "Primera cuerda, en la cejuela", "Primera cuerda, en el traste", "Sexta cuerda, en el traste"];
-const SHORT = ["6 cejuela", "1 cejuela", "1 traste", "6 traste"];
 
 export function Camera({ chord, soundsRight }: { chord: string; soundsRight: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const hands = useRef<HandLandmarker | null>(null);
+  const release = useRef<() => void>(() => {});
+  const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<"opening" | "calibrate" | "watching">("opening");
   const [error, setError] = useState<string | null>(null);
   const [height, setHeight] = useState(360);
@@ -29,6 +30,8 @@ export function Camera({ chord, soundsRight }: { chord: string; soundsRight: boo
   useEffect(() => {
     let alive = true;
     let stream: MediaStream | undefined;
+    const stop = () => { stream?.getTracks().forEach((t) => t.stop()); closeHands(hands.current); hands.current = null; };
+    release.current = stop;
     void (async () => {
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
@@ -46,92 +49,61 @@ export function Camera({ chord, soundsRight }: { chord: string; soundsRight: boo
         if (!alive) return lm.close();
         hands.current = lm;
         setHeight(h);
-        setQuad([{ x: W * 0.8, y: h * 0.42 }, { x: W * 0.8, y: h * 0.58 }, { x: W * 0.3, y: h * 0.6 }, { x: W * 0.3, y: h * 0.4 }]);
+        setQuad(defaultQuad({ w: W, h }));
         setState("calibrate");
       } catch {
-        if (alive) setError("No se pudo cargar el detector de manos. Revisá la conexión y volvé a abrir la cámara.");
+        if (!alive) return;
+        stop();
+        setError("No se pudo cargar el detector de manos. Revisá la conexión y volvé a abrir la cámara.");
       }
     })();
-    return () => { alive = false; stream?.getTracks().forEach((t) => t.stop()); hands.current?.close(); hands.current = null; };
-  }, []);
-
-  const grab = useCallback(() => {
-    const c = document.createElement("canvas");
-    c.width = W; c.height = height;
-    const ctx = c.getContext("2d", { willReadFrequently: true })!;
-    return () => { ctx.drawImage(video.current!, 0, 0, W, height); return toGray(ctx.getImageData(0, 0, W, height).data, W, height); };
-  }, [height]);
+    return () => { alive = false; stop(); };
+  }, [attempt]);
 
   const start = useRef<Point[]>([]);
   useEffect(() => {
     if (state !== "watching") return;
-    const v = video.current!;
-    const read = grab();
-    const tracker = new BoardTracker(read(), start.current);
-    let raf = 0;
-    let last = 0;
-    let lastHands = 0;
-    let lostSince = 0;
-    let smooth: Record<number, Point> | null = null;
     let votes: { hints: string[]; ok: boolean }[] = [];
-    const loop = (t: number) => {
-      raf = requestAnimationFrame(loop);
-      if (t - last < 30 || v.readyState < 2 || !hands.current) return;
-      last = t;
-      const q = tracker.update(read());
-      if (!q) {
-        lostSince ||= t;
-        if (t - lostSince > 1500) { setLost(true); setQuad(tracker.quad); setState("calibrate"); }
-        return;
-      }
-      lostSince = 0;
-      // El diapasón se sigue en cada cuadro; la mano, que cuesta más, unas siete veces por segundo.
-      if (t - lastHands < 140) return;
-      lastHands = t;
-      const cal = calibrate(q, fret);
-      if (!cal) return;
-      const found = hands.current.detectForVideo(v, t).landmarks.map((h) => h.map((p) => ({ x: p.x * W, y: p.y * height })));
-      const tips = frettingTips(found, cal);
-      smooth = tips && Object.fromEntries(Object.entries(tips).map(([k, p]) => {
-        const s = smooth?.[+k];
-        return [k, s ? { x: s.x + (p.x - s.x) * 0.4, y: s.y + (p.y - s.y) * 0.4 } : p];
-      }));
-      const checks = checkFingers(chord, smooth ?? {});
-      draw(canvas.current!, q, cal.toImage, chord, checks, smooth);
-      if (!smooth) { votes = []; setHints(null); setPlaced(false); return; }
-      // Una indicación aparece solo si se repite en la mayoría de los últimos cuadros.
-      votes = [...votes, { hints: checks.flatMap((c) => c.hint ?? []), ok: checks.every((c) => c.ok) }].slice(-8);
-      const count = new Map<string, number>();
-      votes.flatMap((v) => v.hints).forEach((h) => count.set(h, (count.get(h) ?? 0) + 1));
-      const stable = [...count].filter(([, n]) => n >= 6).map(([h]) => h);
-      setPlaced(votes.filter((v) => v.ok).length >= 6);
-      setHints((old) => (old && old.join() === stable.join() ? old : stable));
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [state, chord, fret, height, grab]);
+    return followBoard({
+      video: video.current!, size: { w: W, h: height }, start: start.current, fret,
+      hands: () => hands.current,
+      onLost: (q) => { setLost(true); setQuad(q.map((p) => clamp(p, { w: W, h: height }))); setState("calibrate"); },
+      onFail: () => {
+        release.current();
+        setError("El detector de manos dejó de funcionar. Volvé a abrir la cámara para seguir.");
+        setState("opening");
+      },
+      onHand: (q, cal, tips) => {
+        const checks = checkFingers(chord, tips ?? {});
+        draw(canvas.current!, q, cal.toImage, chord, checks, tips);
+        if (!tips) { votes = []; setHints(null); setPlaced(false); return; }
+        // Una indicación aparece solo si se repite en la mayoría de los últimos cuadros.
+        votes = [...votes, { hints: checks.flatMap((c) => c.hint ?? []), ok: checks.every((c) => c.ok) }].slice(-8);
+        const count = new Map<string, number>();
+        votes.flatMap((v) => v.hints).forEach((h) => count.set(h, (count.get(h) ?? 0) + 1));
+        const stable = [...count].filter(([, n]) => n >= 6).map(([h]) => h);
+        setPlaced(votes.filter((v) => v.ok).length >= 6);
+        setHints((old) => (old && old.join() === stable.join() ? old : stable));
+      },
+    });
+  }, [state, chord, fret, height]);
 
-  const move = (i: number, x: number, y: number) =>
-    setQuad((q) => q.map((p, k) => (k === i ? { x: Math.max(0, Math.min(W, x)), y: Math.max(0, Math.min(height, y)) } : p)));
-  const drag = (i: number) => (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-    const r = e.currentTarget.parentElement!.getBoundingClientRect();
-    move(i, W - ((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * height);
-  };
-  const nudge = (i: number) => (e: React.KeyboardEvent) => {
-    const d = { ArrowLeft: [2, 0], ArrowRight: [-2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
-    if (!d) return;
-    e.preventDefault();
-    move(i, quad[i].x + d[0], quad[i].y + d[1]);
-  };
   const begin = () => {
-    if (!calibrate(quad, fret)) return setError("Los cuatro puntos están alineados. Separalos sobre las esquinas del diapasón.");
+    const problem = quadProblem(quad, fret);
+    if (problem) return setError(problem);
     setError(null); setLost(false); setHints(null);
     start.current = quad;
     setState("watching");
   };
 
-  if (error && state === "opening") return <p className="notice" role="alert">{error}</p>;
+  const retry = () => { setError(null); setLost(false); setAttempt((n) => n + 1); };
+
+  if (error && state === "opening") return (
+    <div className="notice" role="alert">
+      <p>{error}</p>
+      <button type="button" className="btn small" onClick={retry}>Volver a abrir la cámara</button>
+    </div>
+  );
   return (
     <div className="camera">
       <div className="stage" style={{ aspectRatio: `${W} / ${height}` }}>
@@ -139,27 +111,13 @@ export function Camera({ chord, soundsRight }: { chord: string; soundsRight: boo
         {state === "watching" && <canvas ref={canvas} width={W * 2} height={height * 2} />}
         {state === "opening" && <p role="status">Preparando la cámara…</p>}
         {state === "calibrate" && (
-          <>
-            <svg viewBox={`0 0 ${W} ${height}`} aria-hidden="true"><polygon points={quad.map((p) => `${W - p.x},${p.y}`).join(" ")} /></svg>
-            {quad.map((p, i) => (
-              <button key={i} className="corner" aria-label={`${LABELS[i]}. Mover con las flechas`}
-                style={{ left: `${100 - (p.x / W) * 100}%`, top: `${(p.y / height) * 100}%` }}
-                onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={drag(i)} onKeyDown={nudge(i)}>
-                <span>{SHORT[i]}</span>
-              </button>
-            ))}
-          </>
+          <Corners quad={quad} size={{ w: W, h: height }} mirrored onMove={(i, p) => setQuad((q) => q.map((old, k) => (k === i ? p : old)))} />
         )}
       </div>
       {state === "calibrate" && (
         <>
           <p>{lost ? "Se perdió de vista el diapasón. Volvé a ubicar los puntos." : "Poné la guitarra como para tocar y llevá cada punto a su lugar: donde la sexta y la primera cuerda cruzan la cejuela y el traste elegido."}</p>
-          <div className="row">
-            <label>Traste de referencia{" "}
-              <select value={fret} onChange={(e) => setFret(+e.target.value)}>{[5, 7, 9, 12].map((f) => <option key={f}>{f}</option>)}</select>
-            </label>
-            <button className="btn small primary" onClick={begin}>Los puntos están bien</button>
-          </div>
+          <ConfirmCorners fret={fret} onFret={setFret} onConfirm={begin} />
         </>
       )}
       {state === "watching" && (

@@ -28,6 +28,16 @@ export function locate(p: Point): { fret: number; string: number } {
   return { fret, string: 3.5 - (2.5 * p.y) / halfWidth(Math.max(0, p.x)) };
 }
 
+/** Traste y cuerda de cada yema (en mm). Las que quedaron lejos del diapasón se omiten, como si no se vieran. */
+export function locateTips(tips: Partial<Record<number, Point>>): Partial<Record<1 | 2 | 3 | 4, { fret: number; string: number }>> {
+  const near = Object.entries(tips).flatMap(([finger, p]) => {
+    if (!p || !(p.x > -40 && p.x < fretX(19))) return [];
+    const at = locate(p);
+    return at.string > -0.5 && at.string < 7.5 ? [[finger, at]] : [];
+  });
+  return Object.fromEntries(near);
+}
+
 /** Punto donde conviene apoyar: cerca del traste, sin pisarlo. */
 export const pressPoint = (string: number, fret: number): Point => {
   const x = fretX(fret - 1) + (fretX(fret) - fretX(fret - 1)) * 0.65;

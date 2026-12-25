@@ -11,7 +11,11 @@ export default function Home() {
     <>
       <header className="masthead">
         <div><h1>Hornero</h1><p>Guitarra criolla en un año, de a una cuerda por día.</p></div>
-        <Link className="btn small" href="/afinador">Afinador</Link>
+        <nav className="tools" aria-label="Herramientas">
+          <Link className="btn small" href="/afinador">Afinador</Link>
+          <Link className="btn small" href="/comparar">Comparar</Link>
+          <Link className="btn small" href="/ajustes">Ajustes</Link>
+        </nav>
       </header>
       <SaveNotice issue={issue} />
       <main className="home">

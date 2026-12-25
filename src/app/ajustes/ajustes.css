@@ -1,0 +1,11 @@
+#cuenta { margin-top: 26px; }
+.reminders h3 { font-size: 1.2rem; }
+.reminder-time { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 14px; }
+.reminder-time label { font-weight: 700; }
+.reminder-time input {
+  min-height: 50px; min-width: 130px; padding: 6px 12px; font: 700 1.4rem/1 var(--display); color: inherit;
+  background: var(--cream-light); border: 2px solid var(--wood); border-radius: 10px;
+}
+.reminder-block { margin-top: 24px; }
+.reminder-block > p { max-width: 62ch; margin-top: 6px; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .reminder-block .btn { width: 100%; text-align: center; } }

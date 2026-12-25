@@ -35,18 +35,18 @@ El camino es el diapasón de una guitarra: cada semana es el espacio entre dos t
 - [x] Siete desafíos medidos con el micrófono; el resto se autoevalúa
 - [ ] Calibración con más guitarras, cámaras y ambientes
 
-### Etapa 3: comparación con un video
+### Comparación con otra interpretación (en prueba)
 
-- [ ] Analizar un video de YouTube a partir de su link
-- [ ] Subir un archivo de video propio
-- [ ] Comparar acordes, tiempos y dedos, con un puntaje y los momentos a corregir
+- [x] Referencia por link de YouTube, compartiendo la pestaña (navegadores de escritorio compatibles)
+- [x] Referencia por archivo de audio o video propio, sin subirlo
+- [x] Puntaje de acordes, tiempos y dedos, con los momentos a corregir
+- [ ] Ajuste de la tolerancia con más personas tocando la misma canción
 
-### Etapa 4: recordatorios y sincronización
+### Recordatorios y cuenta
 
-- [ ] Notificaciones en la computadora
-- [ ] Recordatorios por email
-- [ ] Evento diario en Google Calendar
-- [ ] Cuenta con Google y progreso compartido entre dispositivos
+- [x] Evento diario en Google Calendar, o archivo .ics para otros calendarios
+- [x] Notificaciones y email diarios (requieren cuenta y configurar el servidor)
+- [x] Cuenta con Google y progreso compartido entre dispositivos (requiere configurar el servidor)
 
 ![Una práctica con reloj, acordes y metrónomo](docs/img/practica.png)
 
@@ -71,18 +71,28 @@ El año está calculado con 30 minutos por día, seis días por semana. Con 15 m
 
 ## Privacidad
 
-El progreso se guarda en el navegador. El audio y el video se analizan en el dispositivo: no se suben ni se guardan. El modelo que detecta la mano se descarga de los servidores de Google al abrir la cámara.
+El progreso se guarda en el navegador. Si entrás con tu cuenta, también se guarda en la base de datos, junto con tu nombre, tu email y tus recordatorios; la cuenta se puede borrar desde Ajustes. El audio y el video se analizan en el dispositivo: no se suben ni se guardan. El modelo que detecta la mano se descarga de los servidores de Google al abrir la cámara.
 
 ## Desarrollo
 
-Requiere Node 22 o superior. Está hecho con Next.js, React y TypeScript.
+Requiere Node 22.18 o superior. Está hecho con Next.js, React y TypeScript.
 
 ```bash
 npm install
 npm run dev
 ```
 
-La página queda en `http://localhost:3000`.
+La página queda en `http://localhost:3000`. Sin variables de entorno funciona completa en el navegador, salvo la cuenta, las notificaciones y el email.
+
+| Variable | Para qué |
+| --- | --- |
+| `DATABASE_URL` | Postgres; las tablas se crean con `node --env-file=.env.local scripts/migrate.mjs` |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Sesiones |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Entrar con Google; redirección `<origen>/api/auth/callback/google` |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Notificaciones |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Email |
+| `EMAIL_ONLY_TO` | Opcional: limita el email a una dirección, para usar Resend sin dominio propio |
+| `APP_URL` | Dirección pública, para los links de los recordatorios |
 
 | Comando | Qué hace |
 | --- | --- |
@@ -97,6 +107,8 @@ La página queda en `http://localhost:3000`.
 | `src/lib` | Sesión, racha, progreso y acordes |
 | `src/lib/audio` | Afinación, acordes y pulso |
 | `src/lib/vision` | Mano y diapasón |
+| `src/lib/reference` | Análisis y comparación de interpretaciones |
+| `src/lib/server`, `db` | Cuenta, recordatorios y base de datos |
 | `src/components` | Interfaz |
 | `docs/superpowers` | Diseño y planes de cada etapa |
 
