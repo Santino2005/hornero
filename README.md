@@ -2,6 +2,8 @@
 
 Una web para aprender guitarra criolla por tu cuenta, desde cero hasta un nivel intermedio, en un año de prácticas diarias.
 
+**Página:** https://guitarra-six.vercel.app
+
 El camino es el diapasón de una guitarra: cada semana es el espacio entre dos trastes y cada una de sus seis prácticas está sobre una cuerda. La sexta práctica es el desafío de la semana.
 
 ![Camino de aprendizaje sobre el diapasón](docs/img/diapason.png)
