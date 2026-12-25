@@ -52,7 +52,7 @@ function nodesForWeek(w: Week): PracticeNode[] {
       3: () => [task("ejercicio", 10, d2), task("repaso", 5, { ...d1, how: `Repaso rápido: ${lower(d1.how)}` }), task("pieza", 10, p)],
       4: () => [task("pieza", 10, p), task("ejercicio", 5, d2), task("ejercicio", 10, d3)],
       5: () => [task("ejercicio", 10, d3), task("repaso", 5, { ...d2, how: `Repaso rápido: ${lower(d2.how)}` }), task("pieza", 10, p)],
-      6: () => [task("pieza", 10, p), task("desafio", 10, { name: "Desafío de la semana", how: w.challenge }), task("repaso", 5, { name: "Anotá cómo te fue", how: "Tocá una vez lo que mejor te sale. Después pensá qué fue lo más difícil de la semana: lo vas a reencontrar en la próxima." })],
+      6: () => [task("pieza", 10, p), { ...task("desafio", 10, { name: "Desafío de la semana", how: w.challenge }), check: w.check }, task("repaso", 5, { name: "Anotá cómo te fue", how: "Tocá una vez lo que mejor te sale. Después pensá qué fue lo más difícil de la semana: lo vas a reencontrar en la próxima." })],
     };
 
     const older = weekToReview(w.number, day);

@@ -39,7 +39,11 @@ export const addMinutes = (p: Progress, minutes: number, today: string): Progres
 
 export function completeTask(p: Progress, taskId: string, today: string, opts: { missed?: boolean } = {}): Progress {
   const task = getTask(taskId);
-  if (!task || p.done[taskId]) return p;
+  if (!task) return p;
+  if (p.done[taskId]) {
+    // Volver a un desafío pendiente y superarlo suma su premio, pero no los minutos otra vez.
+    return !opts.missed && p.missed?.includes(taskId) ? { ...p, missed: p.missed.filter((id) => id !== taskId) } : p;
+  }
   return {
     ...addMinutes(p, task.minutes, today),
     done: { ...p.done, [taskId]: today },

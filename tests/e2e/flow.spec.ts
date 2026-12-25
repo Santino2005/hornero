@@ -96,3 +96,22 @@ test("progreso roto: avisa, guarda copia y sigue andando", async ({ page }) => {
   await expect(page.locator(".notice")).toContainText("Quedó una copia");
   expect(await page.evaluate((k) => localStorage.getItem(`${k}:copia`), KEY)).toBe("{roto");
 });
+
+test("retroceder muestra la tarea anterior sin duplicar minutos", async ({ page }, info) => {
+  await seed(page, 0, { minutes: 15 });
+  await page.goto("/practica");
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toHaveText("Soltar las manos");
+  await expect(page.getByRole("button", { name: "Anterior" })).toHaveCount(0);
+  await next(page).click();
+  await page.getByRole("button", { name: "Anterior" }).click();
+  await expect(title).toHaveText("Soltar las manos");
+  await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+  await expect(title).toHaveText("Mirá la clase");
+  await page.screenshot({ path: info.outputPath("anterior.png") });
+  await next(page).click();
+  await page.getByRole("button", { name: "Volver a la última tarea" }).click();
+  await expect(title).toHaveText("Mirá la clase");
+  await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+  await expect(page.getByText("Hoy tocaste 15 minutos")).toBeVisible();
+});

@@ -7,6 +7,11 @@ export type Drill = {
   bpm?: [start: number, goal: number];
 };
 
+/** Desafíos que el micrófono puede medir. */
+export type Check =
+  | { kind: "cambios"; chords: [string, string]; goal: number }
+  | { kind: "pulso"; bpm: number; seconds: number };
+
 export type WeekContent = {
   title: string;
   goal: string;
@@ -15,6 +20,7 @@ export type WeekContent = {
   drills: [Drill, Drill, Drill];
   piece: Drill;
   challenge: string;
+  check?: Check;
 };
 
 export type Unit = { id: number; title: string; outcome: string; weeks: WeekContent[] };
@@ -32,6 +38,7 @@ export type Task = {
   bpm?: [number, number];
   chords: string[];
   videos: Video[];
+  check?: Check;
 };
 
 export type PracticeNode = {

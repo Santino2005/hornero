@@ -21,17 +21,19 @@ El camino es el diapasón de una guitarra: cada semana es el espacio entre dos t
 - [x] Metrónomo con pulso inicial y objetivo por ejercicio
 - [x] Reloj por tarea
 - [x] Racha con un día de descanso semanal, y puntos
-- [x] Repaso de cualquier práctica terminada
+- [x] Repaso de cualquier práctica terminada, y vuelta atrás entre tareas
 - [x] Fecha estimada de fin según el tiempo diario
 - [x] Diseño para computadora y celular
 
-### Etapa 2: escucha y cámara (en desarrollo)
+### Escucha y cámara (en prueba)
 
-- [ ] Afinador
-- [ ] Reconocimiento de acordes por micrófono
-- [ ] Evaluación del ritmo
-- [ ] Posición de los dedos sobre el diapasón por cámara
-- [ ] Desafíos evaluados automáticamente
+- [x] Afinador por cuerda
+- [x] Reconocimiento del acorde que suena, por micrófono
+- [x] Conteo de cambios de acorde por minuto
+- [x] Medición del pulso en ejercicios de negras y corcheas
+- [x] Posición estimada de los dedos sobre el diapasón, por cámara
+- [x] Siete desafíos medidos con el micrófono; el resto se autoevalúa
+- [ ] Calibración con más guitarras, cámaras y ambientes
 
 ### Etapa 3: comparación con un video
 
@@ -69,7 +71,7 @@ El año está calculado con 30 minutos por día, seis días por semana. Con 15 m
 
 ## Privacidad
 
-El progreso se guarda en el navegador. El análisis de cámara y micrófono se va a hacer también en el dispositivo, sin subir audio ni video.
+El progreso se guarda en el navegador. El audio y el video se analizan en el dispositivo: no se suben ni se guardan. El modelo que detecta la mano se descarga de los servidores de Google al abrir la cámara.
 
 ## Desarrollo
 
@@ -93,6 +95,8 @@ La página queda en `http://localhost:3000`.
 | --- | --- |
 | `src/lib/curriculum/weeks.ts` | Contenido de las 52 semanas |
 | `src/lib` | Sesión, racha, progreso y acordes |
+| `src/lib/audio` | Afinación, acordes y pulso |
+| `src/lib/vision` | Mano y diapasón |
 | `src/components` | Interfaz |
 | `docs/superpowers` | Diseño y planes de cada etapa |
 

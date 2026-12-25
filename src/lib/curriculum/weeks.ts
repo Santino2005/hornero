@@ -1,11 +1,11 @@
-import type { Drill, Unit, Video, WeekContent } from "./types";
+import type { Check, Drill, Unit, Video, WeekContent } from "./types";
 
 const v = (id: string, title: string, channel: string): Video => ({ id, title, channel });
 const d = (name: string, how: string, bpm?: [number, number]): Drill => ({ name, how, bpm });
 const w = (
   title: string, goal: string, videos: Video[], chords: string[],
-  drills: [Drill, Drill, Drill], piece: Drill, challenge: string,
-): WeekContent => ({ title, goal, videos, chords, drills, piece, challenge });
+  drills: [Drill, Drill, Drill], piece: Drill, challenge: string, check?: Check,
+): WeekContent => ({ title, goal, videos, chords, drills, piece, challenge, check });
 
 export const UNITS: Unit[] = [
   {
@@ -24,7 +24,8 @@ export const UNITS: Unit[] = [
          d("Índice y medio alternados", "En la primera cuerda, i-m-i-m. Nunca repitas dedo. La mano queda quieta: se mueven solo los dedos.", [60, 80]),
          d("Pulgar e índice", "Pulgar en la cuarta, índice en la tercera: p-i-p-i. Buscá que las dos suenen igual de fuerte.", [60, 76])],
         d("Bajo y respuesta", "Pulgar en la sexta, después i-m-i en la primera. Cuatro veces, y cambiá el bajo a la quinta y a la cuarta.", [60, 72]),
-        "Afiná la guitarra desde cero y tocá i-m alternado un minuto a 76 sin repetir dedo."),
+        "Afiná la guitarra desde cero y tocá i-m alternado un minuto a 76 sin repetir dedo.",
+        { kind: "pulso", bpm: 76, seconds: 60 }),
       w("Leer tablatura", "Entender una tablatura y tocar notas en las dos primeras cuerdas.",
         [v("ozms4bU2YfQ", "Cómo leer tablaturas fácilmente", "guitarraviva")], [],
         [d("Notas de la primera cuerda", "Mi al aire, Fa en el traste 1, Sol en el traste 3. Subí y bajá diciendo el nombre.", [55, 70]),
@@ -50,14 +51,16 @@ export const UNITS: Unit[] = [
          d("Armar y soltar", "Poné el acorde, tocalo, levantá los dedos un centímetro y volvé a ponerlo. Diez veces cada uno."),
          d("Cambio cada cuatro tiempos", "Un golpe de pulgar en el tiempo 1 y tres tiempos para cambiar.", [50, 66])],
         d("Dos acordes, una canción", "Cuatro compases de Mi menor y cuatro de La menor. Tarareá algo encima.", [55, 70]),
-        "Hacé 15 cambios limpios entre Mi menor y La menor en un minuto."),
+        "Hacé 15 cambios limpios entre Mi menor y La menor en un minuto.",
+        { kind: "cambios", chords: ["Em", "Am"], goal: 15 }),
       w("Mi mayor y el dedo guía", "Cambiar moviendo la mano lo menos posible.",
         [v("5VGTAlL5yeU", "Cómo cambiar de acordes sin que se note", "Clases Guitarra Online"), v("dlmkDGEE3Ps", "Cómo cambiar de acorde rápidamente", "christianvib")], ["E", "Am", "Em"],
         [d("La misma forma, otra cuerda", "Mi mayor y La menor tienen la misma forma corrida una cuerda. Pasá de una a otra sin desarmar la mano.", [50, 70]),
          d("De mayor a menor", "Mi mayor a Mi menor: levantá solo el dedo 1. Escuchá cómo cambia el carácter.", [56, 72]),
          d("Cambios en un minuto", "Poné el reloj en un minuto y contá cambios limpios. Anotá el número y superalo mañana.")],
         d("Tres acordes en ronda", "La menor, Mi mayor, La menor, Mi menor. Un compás cada uno, un golpe por tiempo.", [56, 72]),
-        "Hacé 25 cambios limpios entre Mi mayor y La menor en un minuto."),
+        "Hacé 25 cambios limpios entre Mi mayor y La menor en un minuto.",
+        { kind: "cambios", chords: ["E", "Am"], goal: 25 }),
       w("Re mayor y La mayor", "Sumar dos acordes donde los dedos van apretados.",
         [v("6qqUHsYSNWA", "Acordes fáciles de guitarra para principiantes", "David Calabrés")], ["D", "A", "E"],
         [d("Tres dedos en un traste", "La mayor: dedos 1-2-3 en el traste 2. Inclinalos en diagonal para que entren y la primera cuerda quede libre."),
@@ -71,7 +74,8 @@ export const UNITS: Unit[] = [
          d("Do y La menor", "Los dedos 1 y 2 no se mueven: solo viaja el 3. Es el cambio más barato de la guitarra.", [56, 76]),
          d("Do y Mi menor", "Levantá el 1 y apoyá el 2 y el 3 juntos en el traste 2. Lento, y sin mirar en las últimas repeticiones.", [50, 68])],
         d("Do, La menor, Mi menor", "Dos compases cada uno, pulgar en el bajo y dedos i-m-a juntos en el resto.", [56, 72]),
-        "Hacé 25 cambios limpios entre Do y La menor en un minuto."),
+        "Hacé 25 cambios limpios entre Do y La menor en un minuto.",
+        { kind: "cambios", chords: ["C", "Am"], goal: 25 }),
       w("Sol mayor", "Completar los acordes que abren medio cancionero.",
         [v("7Sc1zg0W4E0", "Diferentes maneras de tocar Sol mayor", "FrankySotoMusic"), v("GmebJ866hos", "Cambio de Sol a Mi menor", "La Escuela de Música")], ["G", "Em", "C", "D"],
         [d("Sol en tres partes", "Primero dedo 1 en la quinta, después 2 en la sexta, al final 3 en la primera. Cuando salga, ponelos juntos."),
@@ -90,14 +94,16 @@ export const UNITS: Unit[] = [
          d("Abajo y arriba", "Corcheas: abajo en el número, arriba en la \"y\". Para arriba alcanza con rozar tres cuerdas.", [56, 76]),
          d("Subir y bajar el volumen", "Cuatro compases de suave a fuerte y cuatro de vuelta, sin que cambie la velocidad.", [64, 80])],
         d("Dos acordes con rasgueo", "Mi menor y La menor, dos compases cada uno, corcheas parejas.", [60, 80]),
-        "Rasgueá corcheas parejas dos minutos a 76 cambiando de acorde cada dos compases."),
+        "Rasgueá corcheas parejas dos minutos a 76 cambiando de acorde cada dos compases.",
+        { kind: "pulso", bpm: 76, seconds: 120 }),
       w("El rasgueo que sirve para todo", "Abajo, abajo-arriba, arriba-abajo-arriba.",
         [v("vcaeVgxee_8", "El patrón de rasgueo más importante, desde cero", "Luis Alonzo"), v("ryljpsXZrng", "¿No te sale el rasgueo? Es fácil", "Luis Alonzo")], ["Em", "G", "D"],
         [d("Decilo antes de tocarlo", "Cantá el patrón: ta, ta-ca, a-ta-ca. Después hacelo con cuerdas apagadas.", [56, 72]),
          d("El golpe fantasma", "En el tiempo 3 la mano baja igual, pero sin tocar. Ese movimiento vacío mantiene el ritmo.", [56, 76]),
          d("Patrón con cambio", "Un compás de Sol y uno de Re. Si el cambio llega tarde, cambiá en la última corchea con cuerdas al aire.", [54, 72])],
         d("Cuatro acordes con patrón", "Sol, Re, Mi menor, Do con el patrón completo.", [56, 76]),
-        "Mantené el patrón tres minutos a 72 sobre cuatro acordes sin parar la mano derecha."),
+        "Mantené el patrón tres minutos a 72 sobre cuatro acordes sin parar la mano derecha.",
+        { kind: "pulso", bpm: 72, seconds: 180 }),
       w("Primera canción completa", "Tocar una canción entera acompañando la grabación.",
         [v("Aq_nOepR-uo", "Knockin' on Heaven's Door, tutorial fácil", "guitarraviva"), v("K1ZdqVnRjeI", "Knockin' on Heaven's Door", "Ariel Merz")], ["G", "D", "Am", "C"],
         [d("Mapa de la canción", "Escuchala sin guitarra y anotá qué acorde hay en cada compás: Sol, Re, La menor; Sol, Re, Do."),
@@ -196,7 +202,8 @@ export const UNITS: Unit[] = [
          d("Armar Fa chico", "Sumá el 2 y el 3. Tocá cuerda por cuerda, descansá diez segundos y repetí."),
          d("Do a Fa chico", "El dedo 1 ya está en la segunda cuerda: solo se acuesta.", [46, 62])],
         d("Do, Fa, Do, Sol", "Un compás cada uno, con tu rasgueo de siempre.", [54, 70]),
-        "Hacé 20 cambios limpios entre Do y Fa chico en un minuto."),
+        "Hacé 20 cambios limpios entre Do y Fa chico en un minuto.",
+        { kind: "cambios", chords: ["C", "Fchico"], goal: 20 }),
       w("Cejilla entera", "Fa mayor con las seis cuerdas.",
         [v("vD6RqfOA7ts", "Truco para que la cejilla suene bien", "guitarraviva"), v("dipfp0XtcHQ", "5 trucos para dominar la cejilla", "ChordHouse")], ["F", "E"],
         [d("Con el peso del brazo", "La fuerza viene del brazo que tira hacia atrás, no del pulgar que aprieta. Probá tocar sin pulgar un momento."),

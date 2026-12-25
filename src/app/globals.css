@@ -132,6 +132,7 @@ h1:focus-visible { outline: none; }
 .beats i { width: 16px; height: 16px; border-radius: 50%; background: #dcc49b; }
 .beats .hit { background: var(--cedar); }
 .actions { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 12px; margin-inline: -20px; padding: 14px 20px 20px; background: var(--cream); border-top: 2px solid #dcc49b; }
+.prev { margin-right: auto; }
 .finish { margin: auto; padding: 40px 0; text-align: center; display: grid; justify-items: center; gap: 16px; }
 .finish h1 { font-size: 2.5rem; }
 
@@ -149,8 +150,46 @@ h1:focus-visible { outline: none; }
   .rosette { width: 60px; }
   .unit { gap: 12px; }
   .node { width: 54px; height: 50px; }
-  .actions .btn { flex: 1; padding-inline: 10px; }
+  .actions .btn { flex: 1; padding-inline: 8px; line-height: 1.15; }
+  .actions .prev { flex: 0 1 auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .node, .btn { transition: transform .08s, box-shadow .08s; }
 }
+
+/* Afinador, escucha y cámara */
+.masthead { justify-content: space-between; }
+.btn[aria-pressed="true"] { background: var(--wood); color: var(--cream-light); }
+.btn:disabled { opacity: .6; cursor: default; }
+.row, .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+.soft { color: var(--ink-soft); }
+.heard { margin-top: 14px; font: 700 1.5rem/1.2 var(--display); }
+.heard.ok { color: var(--teal); }
+.score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 12px 0; }
+.score strong { font: 800 3.4rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.score + .btn, .tool > .btn { margin-top: 14px; }
+.tuner { margin-top: 28px; }
+.tuner-note { display: flex; align-items: baseline; justify-content: center; gap: 14px; }
+.tuner-note strong { font: 800 6.5rem/1 var(--display); }
+.tuner-note.ok { color: var(--teal); }
+.needle { position: relative; height: 54px; margin: 16px 0 10px; background: var(--wood); border-radius: 10px; }
+.needle b { position: absolute; left: 45%; width: 10%; height: 100%; background: var(--maple); }
+.needle i { position: absolute; top: -8px; width: 8px; height: 70px; translate: -50% 0; border-radius: 4px; background: var(--cedar); border: 2px solid var(--cream-light); }
+.needle i.ok { background: var(--teal); }
+.tuner-say { text-align: center; font-size: 1.25rem; }
+.tuner-strings { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding: 0; border: 0; }
+.tuner-strings legend { margin-bottom: 8px; }
+.camera { margin-top: 18px; display: grid; gap: 12px; }
+.camera .row { margin-top: 0; }
+.camera select { font: inherit; min-height: 44px; padding: 4px 10px; background: var(--cream-light); border: 2px solid var(--wood); border-radius: 10px; }
+.stage { position: relative; background: var(--wood-deep); color: var(--cream-light); border-radius: 10px; overflow: hidden; }
+.stage > p { position: absolute; inset: 0; display: grid; place-items: center; }
+.stage video { width: 100%; height: 100%; display: block; transform: scaleX(-1); }
+.stage canvas, .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage polygon { fill: rgb(227 179 104 / .18); stroke: var(--maple); stroke-width: 2; }
+.corner { position: absolute; width: 44px; height: 44px; translate: -50% -50%; background: none; border: 0; touch-action: none; cursor: grab; }
+.corner::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: var(--maple); border: 2px solid var(--wood-deep); }
+.corner span { position: absolute; left: 50%; bottom: 36px; translate: -50% 0; padding: 1px 7px; white-space: nowrap; font-size: .8rem; background: var(--cream-light); color: var(--ink); border-radius: 6px; }
+.corner:nth-of-type(2) span, .corner:nth-of-type(3) span { bottom: auto; top: 36px; }
+.hints ul { padding-left: 20px; }
+@media (max-width: 480px) { .practice-top { gap: 12px; } }

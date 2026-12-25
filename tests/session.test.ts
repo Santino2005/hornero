@@ -66,6 +66,9 @@ describe("sesión del día", () => {
     const missed = completeTask(emptyProgress(), id, day(1), { missed: true });
     expect(points(missed)).toBe(20);
     expect(missed.done[id]).toBe(day(1));
+    const later = completeTask(missed, id, day(2));
+    expect(points(later)).toBe(40);
+    expect(later.days[day(2)]).toBeUndefined();
   });
 
   it("repasar suma minutos al día sin tocar el avance", () => {

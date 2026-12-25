@@ -41,7 +41,9 @@ Se permite un día de descanso cada siete sin perderla; el descanso no suma.
 4. Recordatorios (notificación push, email, link de evento recurrente en Google Calendar), sincronización y publicación.
 
 ## Límites conocidos
-- Un dedo tapado se informa como "no visible", nunca como error.
+- MediaPipe estima los dedos tapados sin avisar cuáles son. Por eso las indicaciones son sugerencias, exigen repetirse en
+  varios cuadros y se ocultan si el acorde suena bien.
+- Acordes que difieren en una séptima (Sol y Sol 7) no se distinguen de forma confiable por sonido.
 - La precisión real de cámara y micrófono se calibra con la persona tocando; las pruebas sintéticas no la garantizan.
 
 ## Errores (etapa 1)
